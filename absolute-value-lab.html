@@ -77,10 +77,14 @@ svg{display:block;width:100%;height:auto}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.draw,.fadein,.fillLate,.pulse{animation:none;stroke-dashoffset:0;opacity:1}}
 
+.back{display:inline-block;margin-bottom:10px;color:var(--blue);font-weight:700;text-decoration:none;font-size:.98rem}
+.back:hover{text-decoration:underline}
+
 </style>
 </head>
 <body>
 <main>
+<a class="back" href="absolute-value-home.html">← الصفحة الرئيسية للمختبرات</a>
 <section class="card">
   <div class="chips"><span class="chip">👩‍🏫 المعلمة: <b>لطفيه الطلحي</b></span><span class="chip">📐 رياضيات – الصف الثالث المتوسط</span></div>
   <h1>مختبر القيمة المطلقة</h1>
@@ -111,7 +115,7 @@ svg{display:block;width:100%;height:auto}
 <script>
 const $=id=>document.getElementById(id);
 const AD="٠١٢٣٤٥٦٧٨٩";
-const ad=n=>String(Math.abs(n)).replace(/\d/g,d=>AD[d]);
+const ad=n=>String(Math.abs(n)).replace(/\d/g,d=>AD[d]).replace(".",",");
 const numVisual=n=>ad(n)+(n<0?"−":"");
 const MIRROR={"<":">",">":"<","≤":"≥","≥":"≤"};
 const FLIP=MIRROR;
