@@ -225,7 +225,7 @@ function setEx(k){
 }
 function pickInside(){ // a number that satisfies, and one that does not
   if(SOL.kind==="and"){let i=Math.round((SOL.L+SOL.R)/2);let o=SOL.R+2<=G.hi?SOL.R+2:SOL.L-2;return [i,o];}
-  let i=SOL.L-1>=G.lo?SOL.L-1:SOL.R+1;let o=Math.round((SOL.L+SOL.R)/2);if(o===SOL.L||o===SOL.R)o=SOL.L+1;return [i,o];
+  let i=SOL.L-2>=G.lo?SOL.L-2:SOL.L-1;let i2=SOL.R+2<=G.hi?SOL.R+2:SOL.R+1;let o=Math.round((SOL.L+SOL.R)/2);if(o===SOL.L||o===SOL.R)o=SOL.L+1;return [i,o,i2];
 }
 function absVal(x){return Math.abs(P.a*x+P.b);}
 function checkSentence(x){
@@ -249,7 +249,7 @@ function buildSteps(){
   const {c1,c2}=caseLines(P);
   const cmp=compoundTok(SOL,v);
   const lo=SOL.L,hi=SOL.R,cl=SOL.closed, a=SOL.kind==="and";
-  const [IN,OUT]=pickInside();
+  const [IN,OUT,IN2]=pickInside();
   const dirTxt=a
     ?"الحالتان معًا، فنأخذ الجزء <b>المشترك</b> بين الحلّين: الأعداد بين "+M([n(lo)])+" و "+M([n(hi)])+"."
     :"يكفي تحقق إحدى الحالتين، فنأخذ <b>كل</b> ما يحقق أحد الحلّين: الأعداد عن يسار "+M([n(lo)])+" وعن يمين "+M([n(hi)])+".";
@@ -277,7 +277,8 @@ function buildSteps(){
     x:a?"نظلّل المنطقة المشتركة بين الحلّين، من "+M([n(lo)])+" إلى "+M([n(hi)])+": يظهر «الجسر» 🌉. مجموعة الحل: "+M(setTok(SOL,v))+".":"نظلّل ما يحقق أحد الشرطين: يسار "+M([n(lo)])+" ويمين "+M([n(hi)])+": يظهر «الجناحان» 🕊️. والأعداد بينهما لا تُظلَّل. مجموعة الحل: "+M(setTok(SOL,v))+".",
     hl:[]},
    {t:"نتحقق من الرسم",
-    x:"عدد من المنطقة المظلّلة: "+checkSentence(IN)+".<br>عدد خارجها: "+checkSentence(OUT)+".<br>إذن رسمنا صحيح!",
+    x:a?"عدد من المنطقة المظلّلة: "+checkSentence(IN)+".<br>عدد خارجها: "+checkSentence(OUT)+".<br>إذن رسمنا صحيح!"
+       :"عدد من الجناح الأيسر: "+checkSentence(IN)+".<br>عدد من الجناح الأيمن: "+checkSentence(IN2)+".<br>عدد بين الدائرتين: "+checkSentence(OUT)+".<br>إذن رسمنا صحيح!",
     hl:[]}
   ];
 }
@@ -325,8 +326,8 @@ function render(){
       svg.appendChild(circleEl(G,SOL.R,SOL.closed,Y,step===5));
       if(step===5)[SOL.L,SOL.R].forEach(vv=>svg.appendChild(el("circle",{cx:G.x(vv),cy:Y,r:22,fill:"none",stroke:"var(--coral)","stroke-width":4},"pulse")));
       if(step===7){
-        const [IN,OUT]=pickInside();
-        [[IN,"var(--green)","✓",0],[OUT,"var(--red)","✗",.8]].forEach(([x,col,ch,d])=>{
+        const [IN,OUT,IN2]=pickInside();
+        (SOL.kind==="or"?[[IN,"var(--green)","✓",0],[IN2,"var(--green)","✓",.5],[OUT,"var(--red)","✗",1]]:[[IN,"var(--green)","✓",0],[OUT,"var(--red)","✗",.8]]).forEach(([x,col,ch,d])=>{
           const t=el("text",{x:G.x(x),y:Y-32,"text-anchor":"middle","font-size":"30",fill:col,"font-weight":"700"},"fadein");t.textContent=ch;t.style.animationDelay=d+"s";svg.appendChild(t);
           const c=el("circle",{cx:G.x(x),cy:Y,r:7,fill:col},"fadein");c.style.animationDelay=d+"s";svg.appendChild(c);
         });

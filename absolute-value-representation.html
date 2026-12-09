@@ -216,7 +216,7 @@ const EXS=[
  {label:"«أو» ٣",p:{v:"ك",a:1,b:-4,op:">",c:3}}
 ];
 const Y=170;
-let E,P,SOL,L,R,OR,lc,STEPS,G,step=0,timer=null,MAIN,P1,P2,MID,OUT,V0;
+let E,P,SOL,L,R,OR,lc,STEPS,G,step=0,timer=null,MAIN,P1,P2,MID,MID2,OUT,V0;
 $("dirRule1").innerHTML=M([V("س"),s(">")])+" أو "+M([V("س"),s("≥")])+": الأعداد الأكبر، نحو <b>اليمين</b> ➡️";
 $("dirRule2").innerHTML=M([V("س"),s("<")])+" أو "+M([V("س"),s("≤")])+": الأعداد الأصغر، نحو <b>اليسار</b> ⬅️";
 const circleText=(v,closed,sym)=>"الإشارة عند "+M([n(v)])+" هي "+M([s(sym)])+(closed
@@ -240,7 +240,7 @@ function setEx(k){
     const o1=lc?"≤":"<",o2=lc?"≥":">";
     MAIN=[S,s(o1),n(L),w("أو"),S,s(o2),n(R)];
     P1=[S,s(o1),n(L)];P2=[S,s(o2),n(R)];
-    MID=L-2>=G.lo?L-2:R+2;
+    MID=L-2>=G.lo?L-2:L-1;MID2=R+2<=G.hi?R+2:R+1;
     OUT=Math.round((L+R)/2);if(OUT===L)OUT++;if(OUT===R)OUT--;
   }
   const absT=M([BAR,...inner(P),BAR]);
@@ -274,7 +274,8 @@ function setEx(k){
     x:"الرابط «و» يعني أن الشرطين يتحققان معًا، فنأخذ فقط المنطقة التي يلتقي فيها السهمان: من "+M([n(L)])+" إلى "+M([n(R)])+". نظلّلها على الخط، فيظهر «الجسر» 🌉. مجموعة الحل: "+M(setTok(SOL,V0))+".",
     hl:[0,1,2,3,4],pen:[G.x(R),Y],from:[G.x(L),Y]},
    {t:"نتحقق من الرسم",
-    x:"عدد "+(OR?"من أحد الجناحين":"من المنطقة المظلّلة")+": "+verify(MID)+".<br>عدد "+(OR?"بين الدائرتين":"خارجها")+": "+verify(OUT)+".<br>إذن رسمنا صحيح!",
+    x:OR?"عدد من الجناح الأيسر: "+verify(MID)+".<br>عدد من الجناح الأيمن: "+verify(MID2)+".<br>عدد بين الدائرتين: "+verify(OUT)+".<br>إذن رسمنا صحيح!"
+       :"عدد من المنطقة المظلّلة: "+verify(MID)+".<br>عدد خارجها: "+verify(OUT)+".<br>إذن رسمنا صحيح!",
     hl:[],pen:[G.x(MID),Y-40]}
   ];
   [...$("exs").children].forEach((b,i)=>b.setAttribute&&b.dataset&&b.setAttribute("aria-pressed",String(+b.dataset.k===k)));
@@ -310,7 +311,7 @@ function render(){
   if(step>=3)svg.appendChild(circle(L,lc,now(3)));
   if(step>=4)svg.appendChild(circle(R,lc,now(4)));
   if(step===8){
-    [[MID,"var(--green)","✓",0],[OUT,"var(--red)","✗",.8]].forEach(([x,col,ch,d])=>{
+    (OR?[[MID,"var(--green)","✓",0],[MID2,"var(--green)","✓",.5],[OUT,"var(--red)","✗",1]]:[[MID,"var(--green)","✓",0],[OUT,"var(--red)","✗",.8]]).forEach(([x,col,ch,d])=>{
       const t=el("text",{x:G.x(x),y:Y-30,"text-anchor":"middle","font-size":"30",fill:col,"font-weight":"700"},"fadein");t.textContent=ch;t.style.animationDelay=d+"s";svg.appendChild(t);
       const c=el("circle",{cx:G.x(x),cy:Y,r:7,fill:col},"fadein");c.style.animationDelay=d+"s";svg.appendChild(c);
     });
