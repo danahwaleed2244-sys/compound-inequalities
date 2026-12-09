@@ -311,14 +311,14 @@ function renderBuilder(){
   }else{
     B.append(txt("|","bigbar"),txt(V0),signPick(),stepper(()=>st.a,v=>st.a=v,.5,0,12),txt("|","bigbar"),opPick(()=>st.op,o=>st.op=o),stepper(()=>st.c,v=>st.c=v,.5,0,12));
   }
-  const pt=previewTok();$("pv").innerHTML=pt?M(pt):"";
+  if(!solved)$("pv").innerHTML="";
 }
 function clearFb(){$("fb").textContent="";$("fb").className="fb";}
 function setupEx(){
   const e=EX[idx];solved=false;errs=0;showHelp=false;initState();
   $("cnt").innerHTML=EX.map((_,i)=>'<span class="'+(i<idx?"done":i===idx?"now":"")+'"></span>').join("");
   $("check").classList.remove("hidden");$("next").classList.add("hidden");$("help").classList.toggle("hidden",MODE!=="abs");
-  clearFb();drawGraph();renderBuilder();
+  $("pv").innerHTML="";clearFb();drawGraph();renderBuilder();
 }
 function sameSet(f){
   const e=EX[idx];
@@ -351,6 +351,7 @@ $("check").onclick=()=>{
   const ok=(MODE==="compound"?!!st.conn:true)&&sameSet(studentPred());
   if(!ok){errs++;$("fb").className="fb err";$("fb").textContent=diagnose();return;}
   $("fb").className="fb good";$("fb").textContent="أحسنتِ! كتبتِ المتباينة الصحيحة ✓";
+  $("pv").innerHTML=M(previewTok());
   if(errs===0&&!showHelp)firstTry++;
   solved=true;$("check").classList.add("hidden");$("help").classList.add("hidden");$("next").classList.remove("hidden");
   $("next").textContent=idx===EX.length-1?"عرض الشهادة":"التمرين التالي";
